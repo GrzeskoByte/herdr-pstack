@@ -14,3 +14,9 @@ export function button(t, id, label, { primary = false, enabled = true, glyph, t
     .when(Boolean(glyph), el => el.child(icon(glyph, 13)))
     .child(label);
 }
+
+// A sub-agent's state: running, finished, or cut off with its parent.
+export function mark(t, agent, orphaned) {
+  if (agent.to !== null) return icon("check", 12).text_color(t.dim);
+  return orphaned ? icon("minus", 12).text_color(t.dim) : icon("spinner", 12).text_color(t.working);
+}

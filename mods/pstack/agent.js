@@ -29,9 +29,17 @@ const PROMPT_OPTION = {
 
 export const available = async () => (await knownAgents()).filter(a => a.installed && a.key in PROMPT_OPTION);
 
-export function launch(agent, goal) {
+const quote = text => `'${text.replaceAll("'", "'\\''")}'`;
+
+// Settings for this one session, so the person's own Claude settings stay as they are.
+function reportSubagents(log) {
+  const hook = [{ hooks: [{ type: "command", command: `bash ${quote(`${appHome()}/mods/pstack/record-subagent.sh`)} ${quote(log)}` }] }];
+  return ["--settings", JSON.stringify({ hooks: { SubagentStart: hook, SubagentStop: hook } })];
+}
+
+export function launch(agent, goal, log) {
   const option = PROMPT_OPTION[agent.key];
-  return [...agent.run, ...(option ? [option] : []), prompt(agent.key, "poteto-mode", goal)];
+  return [...agent.run, ...(log && agent.key === "claude" ? reportSubagents(log) : []), ...(option ? [option] : []), prompt(agent.key, "poteto-mode", goal)];
 }
 
 export const challenge = agent => prompt(agent.key, "interrogate",

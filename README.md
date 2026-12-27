@@ -11,6 +11,17 @@ Buttons for the [Herdr](https://herdr.dev) desktop app that run your coding agen
 
 ![Reviewing what a task changed](review.png)
 
+## Watching sub-agents
+
+With Claude Code, the sub-agents a task runs are listed under it, with their state and running time. Click one to read what it was asked, what it did and what it reported.
+
+![Six sub-agents listed under a task, three of them running](subagents.png)
+
+- You get one notification when a group of two or more finishes while you're in another space and Claude is still working. Nothing opens by itself.
+- It's read only. To steer a sub-agent, ask the main agent.
+- They stay Claude's own sub-agents: no extra sessions and no extra tokens. A small hook notes when each one starts and stops.
+- Only tasks started with **New task** are followed, and not after you resume one with `claude --resume`. The other agents don't have this yet.
+
 ## Install
 
 You need the Herdr desktop app (opened at least once), git, jq, and at least one supported agent, logged in. Tested on Linux only.
@@ -48,7 +59,9 @@ To add an agent that can open a session with a first prompt, add it to `PROMPT_O
 - installs the `pstack@pickleboxer` plugin if Claude Code is there; that one is not pinned
 - adds `mods/pstack` and `layouts/pstack.json` to `~/.config/herdr-app`, and switches to that layout
 
-The mod runs `git` and `hc` (Herdr's command line) and starts the agent you pick. It makes no network requests itself and collects nothing. Your goal goes to that agent, and is saved in the repo's local `.git/config`, which git doesn't push.
+For Claude Code tasks, the hook is passed to that one session with `--settings`, so your own Claude settings stay as they are. It writes to `pstack/agents.jsonl` in the worktree's git folder, which Clean up removes. The sub-agent window reads the logs Claude Code already keeps in `~/.claude/projects`.
+
+The mod runs `git`, `jq` and `hc` (Herdr's command line) and starts the agent you pick. It makes no network requests itself and collects nothing. Your goal goes to that agent, and is saved in the repo's local `.git/config`, which git doesn't push.
 
 Agents run with their own permission settings. The mod never turns on auto-approval.
 

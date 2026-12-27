@@ -2,6 +2,7 @@
 // started from and the goal: branch.<name>.pstack-base / .pstack-goal.
 import { appHome, exec, home, panes, readTextFile, run, spaces } from "herdr";
 import { launch } from "./agent.js";
+import { createLog } from "./subagents.js";
 
 export async function git(cwd, args, ok = [0]) {
   const r = await exec("git", ["--no-optional-locks", "-c", "core.fsmonitor=false", ...args], { cwd, timeout: 120_000 });
@@ -69,9 +70,8 @@ const slug = goal => goal.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase()
   .split(/[^a-z0-9]+/).filter(Boolean).slice(0, 5).join("-").slice(0, 40).replace(/-+$/, "") || "task";
 
 export async function startTask(target, agent, goal) {
-  const argv = launch(agent, goal);
   if (!target.git) {
-    run("space.new", { name: slug(goal), folder: target.folder, argv });
+    run("space.new", { name: slug(goal), folder: target.folder, argv: launch(agent, goal) });
     return;
   }
 
@@ -86,5 +86,5 @@ export async function startTask(target, agent, goal) {
     if (!saved.ok) throw new Error(saved.err);
   }
   // Unnamed: the space follows the checkout and nests under its repo in the sidebar.
-  run("space.new", { folder: path, argv });
+  run("space.new", { folder: path, argv: launch(agent, goal, await createLog(path)) });
 }
