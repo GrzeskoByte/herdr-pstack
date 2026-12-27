@@ -55,8 +55,8 @@ export class Review {
   async pick(file, cx) {
     this.open = file;
     const r = file.fresh
-      ? await git(this.task.top, ["diff", "--no-color", "--no-ext-diff", "--no-index", "--", "/dev/null", file.path], [0, 1])
-      : await git(this.task.top, ["diff", "--no-color", "--no-ext-diff", "--no-renames", this.task.fork, "--", file.path]);
+      ? await git(this.task.top, ["diff", "--no-color", "--no-ext-diff", "--no-textconv", "--no-index", "--", "/dev/null", file.path], [0, 1])
+      : await git(this.task.top, ["diff", "--no-color", "--no-ext-diff", "--no-textconv", "--no-renames", this.task.fork, "--", file.path]);
     if (this.open !== file) return;
     this.rows = r.ok ? diffRows(r.out) : [{ kind: "", text: r.err }];
     cx.notify();
@@ -66,7 +66,7 @@ export class Review {
     const agent = agentIn(this.space), text = this.text.trim();
     if (!agent || !text) return;
     cx.spawn(async cx => {
-      const r = await hc(["send", agent.terminal, text]);
+      const r = await hc(["send", "--", agent.terminal, text]);
       if (r.code === 0) return closeOverlay(props().overlay);
       this.error = (r.stderr || r.stdout).trim();
       cx.notify();

@@ -45,7 +45,7 @@ export class Panel {
 
   challenge(agent, cx) {
     cx.spawn(async () => {
-      const r = await hc(["send", agent.terminal, challenge(agent)]);
+      const r = await hc(["send", "--", agent.terminal, challenge(agent)]);
       if (r.code !== 0) notify({ title: "Couldn't ask for a challenge", body: (r.stderr || r.stdout).trim(), level: "error" });
     });
   }

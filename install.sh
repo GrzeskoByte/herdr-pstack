@@ -52,7 +52,7 @@ if [[ -f $layout && $(<"$layout") != "$built" ]]; then
 fi
 printf '%s\n' "$built" >"$layout"
 
-if herdr-app do layout.switch '{"name":"pstack"}' >/dev/null 2>&1; then
+if herdr-app "do" layout.switch '{"name":"pstack"}' >/dev/null 2>&1; then
   echo "Done. New task is at the top of the sidebar."
 else
   echo "Done. Open Herdr and choose \"Herdr + pstack\" in Settings > Look."

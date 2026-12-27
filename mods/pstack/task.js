@@ -45,7 +45,7 @@ export async function taskAt(folder) {
 // Everything since the fork: commits, uncommitted edits and new files.
 export async function changedFiles({ top, fork }) {
   const [stat, fresh] = await Promise.all([
-    git(top, ["diff", fork, "--numstat", "-z", "--no-renames"]),
+    git(top, ["diff", "--no-ext-diff", "--no-textconv", "--numstat", "-z", "--no-renames", fork]),
     git(top, ["ls-files", "--others", "--exclude-standard", "-z"]),
   ]);
   if (!stat.ok) throw new Error(stat.err);
