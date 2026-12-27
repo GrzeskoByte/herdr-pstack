@@ -1,0 +1,20 @@
+{
+  "place": "none",
+  "title": "pstack",
+  "overlay": {
+    "kind": "dialog",
+    "width": 560,
+    "height": 520
+  },
+  "palette": [
+    {
+      "title": "New pstack task",
+      "command": "mod.open",
+      "args": {
+        "name": "pstack"
+      },
+      "group": "pstack",
+      "words": "poteto agent worktree goal"
+    }
+  ]
+}
